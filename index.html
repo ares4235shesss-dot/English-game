@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Multiverse Vocabulary & Quiz</title>
+    <style>
+        /* Base Reset & Typography */
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', Courier, monospace; 
+            margin: 0; padding: 20px;
+            background-color: #8f8f8f;
+            padding-top: 60px; /* Space for topbar */
+        }
+
+        /* Topbar & Emerald Wallet */
+        .topbar {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background-color: #2b2b2b; color: white;
+            padding: 10px 20px; display: flex; justify-content: space-between;
+            align-items: center; z-index: 1000;
+            border-bottom: 4px solid #111; box-shadow: 0px 4px 0px rgba(0,0,0,0.5);
+        }
+        .emerald-wallet {
+            font-size: 14pt; font-weight: bold; color: #55ff55;
+            text-shadow: 2px 2px 0px #000; display: flex; align-items: center; gap: 10px;
+        }
+
+        /* Print Settings */
+        @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 0; }
+            .page-container { margin-bottom: 0; border: none; box-shadow: none; height: 100vh; }
+            .nav-menu, #quiz-view, .page-nav, .topbar { display: none !important; } 
+            .searchable-word { text-decoration: none !important; }
+            .vocab-page, .sent-page { display: block !important; } 
+        }
+
+        h1, h2, h3 { text-transform: uppercase; letter-spacing: 2px; margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; box-shadow: 6px 6px 0px rgba(0,0,0,0.5); }
+        th, td { padding: 10px; font-size: 12pt; font-weight: bold; vertical-align: middle; }
+        
+        .page-container {
+            margin-bottom: 30px; padding: 25px;
+            border: 4px solid #000; box-shadow: 8px 8px 0px rgba(0,0,0,0.7);
+            background-color: #c6c6c6; position: relative;
+        }
+
+        /* NAVIGATION MENU */
+        .nav-menu { display: flex; justify-content: center; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .nav-btn {
+            background-color: #8B8B8B; border: 4px solid #000;
+            border-top-color: #FFFFFF; border-left-color: #FFFFFF;
+            border-bottom-color: #373737; border-right-color: #373737;
+            padding: 8px 12px; font-size: 11pt; font-family: 'Courier New', Courier, monospace; font-weight: bold;
+            color: #000; cursor: pointer; text-transform: uppercase;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.5); transition: 0.1s;
+        }
+        .nav-btn:hover { background-color: #9C9C9C; }
+        .nav-btn:active {
+            border-top-color: #373737; border-left-color: #373737;
+            border-bottom-color: #FFFFFF; border-right-color: #FFFFFF; box-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+        }
+        .nav-btn.active-tab { background-color: #55ff55; color: #000; }
+        
+        .diff-btn.active-tab-easy { background-color: #55ff55; }
+        .diff-btn.active-tab-normal { background-color: #ffaa00; }
+        .diff-btn.active-tab-hard { background-color: #ff5555; color: white; }
+        .diff-btn.active-tab-writing { background-color: #a200ff; color: white; }
+        .diff-btn.active-tab-listening { background-color: #00aaff; color: white; }
+
+        /* SLIDER NAVIGATION (VOCAB & SENTENCES) */
+        .page-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; background-color: #2b2b2b; padding: 10px;
+            border: 4px solid #111; box-shadow: inset 4px 4px 0px #000;
+            color: white; font-weight: bold; font-size: 12pt;
+        }
+        .page-nav-btn {
+            background-color: #c6c6c6; border: 4px solid #000;
+            border-top-color: #ffffff; border-left-color: #ffffff;
+            border-bottom-color: #555555; border-right-color: #555555;
+            padding: 8px 12px; font-family: inherit; font-size: 12pt; font-weight: bold; cursor: pointer;
+        }
+        .page-nav-btn:hover { background-color: #d6d6d6; }
+        .page-nav-btn:active {
+            border-top-color: #555555; border-left-color: #555555;
+            border-bottom-color: #ffffff; border-right-color: #ffffff;
+        }
+
+        /* SPEAKER BUTTON */
+        .speak-btn {
+            background: none; border: none; cursor: pointer; font-size: 16pt;
+            vertical-align: middle; margin-left: 10px; transition: transform 0.1s;
+        }
+        .speak-btn:hover { transform: scale(1.2); }
+
+        /* SEARCH BAR */
+        .search-bar {
+            width: 100%; padding: 15px; font-size: 14pt; font-family: 'Courier New', Courier, monospace;
+            border: 4px solid #000; margin-bottom: 15px; background-color: #fff;
+            box-shadow: inset 4px 4px 0px rgba(0,0,0,0.2); font-weight: bold;
+        }
+        .search-stats { margin-bottom: 15px; font-weight: bold; color: #333; font-size: 12pt; }
+
+        /* TAP GLOW EFFECT */
+        @keyframes tapGlow {
+            0% { box-shadow: 0 0 10px #ffffff, 0 0 25px #00ffff, 0 0 40px #00ffff; transform: scale(0.96); }
+            50% { box-shadow: 0 0 15px #ffffff, 0 0 30px #a200ff, 0 0 50px #a200ff; }
+            100% { box-shadow: none; transform: scale(1); }
+        }
+        .tap-glow { animation: tapGlow 0.4s ease-out !important; z-index: 10; position: relative; }
+
+        .searchable-word { cursor: pointer; text-decoration: underline; text-decoration-style: dashed; transition: 0.2s; }
+        .searchable-word:hover { background-color: rgba(255, 255, 255, 0.3); text-decoration-style: solid; }
+
+        /* THEMES (Optimized) */
+        .theme-overworld { background-color: #c6c6c6; color: #000; }
+        .header-overworld { background-color: #59982F; border: 4px solid #000; border-bottom: 15px solid #79553A; text-align: center; padding: 20px; margin-bottom: 25px; color: white; box-shadow: 6px 6px 0px rgba(0,0,0,0.5); }
+        .header-overworld h1 { font-size: 22pt; text-shadow: 3px 3px 0px #385e1b; margin:0;}
+        .header-overworld p { font-size: 12pt; margin: 5px 0 0 0; text-shadow: 2px 2px 0px #3c2a1c; font-weight: bold; }
+        .theme-overworld h2 { background-color: #59982F; color: white; padding: 10px; border: 3px solid #000; display: inline-block; box-shadow: 4px 4px 0px #385e1b; }
+        .theme-overworld table { border: 3px solid #000; }
+        .theme-overworld th { background-color: #79553A; color: white; border: 2px solid #000; text-shadow: 2px 2px 0px #000;}
+        .theme-overworld td { border: 2px solid #000; }
+        .theme-overworld tr:nth-child(even) td { background-color: #e8e8e8; }
+        .theme-overworld tr:nth-child(odd) td { background-color: #ffffff; }
+
+        .theme-nether { background-color: #4a0909; color: white; border-color: #ffaa00; box-shadow: 8px 8px 0px #1a0000; }
+        .theme-nether h2 { background-color: #730000; color: #ffaa00; padding: 10px; border: 3px solid #ffaa00; display: inline-block; box-shadow: 4px 4px 0px #330000; }
+        .theme-nether table { border: 3px solid #ffaa00; background-color: #2F0505; }
+        .theme-nether th { background-color: #520000; color: #ffaa00; border: 2px solid #ffaa00; text-shadow: 2px 2px 0px #000;}
+        .theme-nether td { border: 2px solid #ffaa00; color: #ffcccc; }
+        .theme-nether tr:nth-child(even) td { background-color: #3b0505; }
+        .theme-nether tr:nth-child(odd) td { background-color: #500a0a; }
+
+        .theme-end { background-color: #1a0f2e; color: #e6e6fa; border-color: #c7c75a; box-shadow: 8px 8px 0px #05000a; }
+        .theme-end h2 { background-color: #35235c; color: #dbe890; padding: 10px; border: 3px solid #dbe890; display: inline-block; box-shadow: 4px 4px 0px #120924; }
+        .theme-end table { border: 3px solid #c7c75a; background-color: #0d0014; }
+        .theme-end th { background-color: #261742; color: #dbe890; border: 2px solid #c7c75a; }
+        .theme-end td { border: 2px solid #c7c75a; color: #c4b5d4; }
+        .theme-end tr:nth-child(even) td { background-color: #190c2b; }
+        .theme-end tr:nth-child(odd) td { background-color: #22123b; }
+
+        .theme-deepdark { background-color: #142024; color: #a0c2c2; border-color: #007373; box-shadow: 8px 8px 0px #000; }
+        .theme-deepdark h2 { background-color: #0b1518; color: #00dcdc; padding: 10px; border: 3px solid #007373; display: inline-block; box-shadow: 4px 4px 0px #03080a; }
+        .theme-deepdark table { border: 3px solid #007373; background-color: #050d11; }
+        .theme-deepdark th { background-color: #0a1f22; color: #00dcdc; border: 2px solid #007373; }
+        .theme-deepdark td { border: 2px solid #007373; color: #7fa8a8; }
+        .theme-deepdark tr:nth-child(even) td { background-color: #0d1a1c; }
+        .theme-deepdark tr:nth-child(odd) td { background-color: #122428; }
+
+        .theme-ocean { background-color: #184a44; color: #b0f5e6; border-color: #3ee3c9; box-shadow: 8px 8px 0px #021a17; }
+        .theme-ocean h2 { background-color: #0a2e29; color: #72ffe6; padding: 10px; border: 3px solid #3ee3c9; display: inline-block; box-shadow: 4px 4px 0px #031714; }
+        .theme-ocean table { border: 3px solid #3ee3c9; background-color: #07211d; }
+        .theme-ocean th { background-color: #103b35; color: #72ffe6; border: 2px solid #3ee3c9; }
+        .theme-ocean td { border: 2px solid #3ee3c9; color: #9cf0e0; }
+        .theme-ocean tr:nth-child(even) td { background-color: #0b2b26; }
+        .theme-ocean tr:nth-child(odd) td { background-color: #13403a; }
+
+        .theme-village { background-color: #8fa671; color: #000; border-color: #4a3424; box-shadow: 8px 8px 0px #24160d; }
+        .theme-village h2 { background-color: #523a28; color: #55ff55; padding: 10px; border: 3px solid #4a3424; display: inline-block; box-shadow: 4px 4px 0px #2b1d14; }
+        .theme-village table { border: 3px solid #4a3424; background-color: #e3d2a6; }
+        .theme-village th { background-color: #6e4e37; color: #55ff55; border: 2px solid #4a3424; }
+        .theme-village td { border: 2px solid #4a3424; }
+        .theme-village tr:nth-child(even) td { background-color: #d1bd8a; }
+        .theme-village tr:nth-child(odd) td { background-color: #e3d2a6; }
+
+        .theme-arena { background-color: #3a3a3a; color: #ffffff; border-color: #939393; box-shadow: 8px 8px 0px #1c1c1c; text-align: center; }
+        .theme-arena h2 { background-color: #555555; color: #ffeb3b; padding: 10px; border: 3px solid #939393; display: inline-block; box-shadow: 4px 4px 0px #2a2a2a; }
+        
+        /* Quiz & Power Ups */
+        .quiz-stats { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12pt; color: #ffeb3b; font-weight: bold; text-shadow: 2px 2px 0px #000; margin-bottom: 15px;}
+        .stat-badge { background-color: #333; padding: 5px 10px; border: 2px solid #939393; border-radius: 5px; }
+        .level-badge { color: #55ff55; }
+        .hp-badge { color: #ffaa00; }
+
+        .powerups-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .power-btn { 
+            background: #2b2b2b; color: white; border: 3px solid #ffaa00; padding: 8px 12px; cursor: pointer;
+            font-family: inherit; font-weight: bold; text-shadow: 1px 1px 0 #000; font-size: 10pt; box-shadow: 3px 3px 0 #000;
+        }
+        .power-btn:hover:not(:disabled) { background: #444; }
+        .power-btn:disabled { opacity: 0.5; cursor: not-allowed; border-color: #555; color: #888; }
+        .power-btn span { display: block; font-size: 9pt; color: #55ff55; margin-top: 2px; }
+
+        #quiz-container { margin-top: 10px; padding: 25px; background-color: #2b2b2b; border: 4px solid #111; box-shadow: inset 4px 4px 0px #000; }
+        #question-word { font-size: 18pt; color: #55ff55; text-shadow: 2px 2px 0px #000; margin-bottom: 25px; word-wrap: break-word;}
+        
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        
+        .mc-btn {
+            background-color: #c6c6c6; border: 4px solid #000; border-top-color: #ffffff; border-left-color: #ffffff;
+            border-bottom-color: #555555; border-right-color: #555555;
+            padding: 12px; font-size: 11pt; font-family: 'Courier New', Courier, monospace; font-weight: bold;
+            color: #000; cursor: pointer; transition: 0.1s; 
+            white-space: normal; word-wrap: break-word; line-height: 1.3; 
+        }
+        .mc-btn:hover:not(:disabled) { background-color: #d6d6d6; }
+        .mc-btn:active:not(:disabled) { border-top-color: #555555; border-left-color: #555555; border-bottom-color: #ffffff; border-right-color: #ffffff; background-color: #a6a6a6; }
+        .mc-btn:disabled { cursor: not-allowed; opacity: 0.9; }
+        .mc-btn.correct { background-color: #55ff55 !important; border-color: #000; color: #000; }
+        .mc-btn.wrong { background-color: #ff5555 !important; border-color: #000; color: #fff; visibility: visible; }
+        .mc-btn.hidden-option { visibility: hidden; }
+
+        /* Writing Mode Input */
+        .writing-input-box {
+            width: 100%; padding: 15px; font-size: 16pt; font-family: inherit; font-weight: bold;
+            border: 4px solid #000; text-align: center; margin-bottom: 15px; background: #fff;
+            box-shadow: inset 4px 4px 0 rgba(0,0,0,0.3);
+        }
+        
+        #quiz-feedback { font-size: 14pt; font-weight: bold; min-height: 50px; text-shadow: 2px 2px 0px #000; margin: 15px 0;}
+        
+        .action-btn {
+            background-color: #ffaa00; border: 4px solid #000; border-top-color: #ffcc55; border-left-color: #ffcc55; border-bottom-color: #885500; border-right-color: #885500;
+            padding: 12px 25px; font-size: 12pt; font-family: inherit; font-weight: bold; cursor: pointer;
+            display: none; margin-left: auto; margin-right: auto; text-transform: uppercase;
+        }
+        .action-btn:hover { background-color: #ffbb33; }
+        .action-btn:active { border-top-color: #885500; border-left-color: #885500; border-bottom-color: #ffcc55; border-right-color: #ffcc55; }
+
+        .footer { text-align: center; margin-top: 20px; font-size: 10pt; font-weight: bold; }
+        .hidden { display: none !important; }
+
+        /* FLASHCARD MODE */
+        .flashcard-container { perspective: 1000px; width: 100%; max-width: 400px; height: 250px; margin: 20px auto; cursor: pointer; }
+        .flashcard { width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; position: relative; }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .flashcard-face { 
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            border: 6px solid #000; padding: 20px; font-size: 20pt; font-weight: bold; text-align: center;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.5); word-wrap: break-word;
+        }
+        .flashcard-front { background-color: #c6c6c6; color: #000; border-color: #555; border-top-color: #fff; border-left-color: #fff; }
+        .flashcard-back { background-color: #ffeb3b; color: #000; transform: rotateY(180deg); border-color: #885500; border-top-color: #ffcc55; border-left-color: #ffcc55;}
+        
+        .fc-controls { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap;}
+        .fc-progress { text-align: center; font-size: 14pt; font-weight: bold; margin-top: 10px; }
+
+        /* PLAYER STATS & PROGRESS BAR */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: #333; color: white; padding: 15px; border: 4px solid #000; border-top-color: #555; border-left-color: #555; text-align: center; }
+        .stat-card h4 { margin: 0 0 10px 0; color: #ffeb3b; font-size: 11pt; }
+        .stat-card p { margin: 0; font-size: 16pt; font-weight: bold; }
+        
+        .progress-container { width: 100%; background-color: #111; border: 3px solid #000; height: 25px; position: relative; margin-top: 10px; }
+        .progress-bar { height: 100%; background-color: #55ff55; width: 0%; transition: width 0.5s; }
+        .progress-text { position: absolute; width: 100%; text-align: center; top: 2px; left: 0; font-size: 10pt; color: white; font-weight: bold; text-shadow: 1px 1px 0 #000; }
+
+        /* ACHIEVEMENTS */
+        .achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+        .achiev-card { background: #222; border: 4px solid #000; padding: 15px; text-align: center; color: #777; transition: 0.3s; }
+        .achiev-card.unlocked { 
+            background: #4a3424; color: #fff; border-color: #ffaa00; 
+            box-shadow: 0 0 15px #ffaa00; animation: glowPulse 2s infinite alternate;
+        }
+        .achiev-card h4 { margin: 0 0 5px 0; font-size: 11pt; color: inherit; }
+        .achiev-icon { font-size: 24pt; margin-bottom: 10px; filter: grayscale(100%); }
+        .achiev-card.unlocked .achiev-icon { filter: grayscale(0%); }
+        .achiev-card p { font-size: 9pt; margin: 0; }
+        @keyframes glowPulse { from { box-shadow: 0 0 5px #ffaa00; } to { box-shadow: 0 0 20px #ffaa00, 0 0 10px #fff; } }
+
+        /* MULTIVERSE MAP */
+        .map-container { display: flex; flex-direction: column; gap: 20px; align-items: center; padding: 20px 0; }
+        .map-node { 
+            width: 90%; max-width: 400px; background: #333; border: 4px solid #555; 
+            padding: 15px; text-align: center; color: white; position: relative;
+        }
+        .map-node.unlocked { border-color: #55ff55; background: #2b4a2b; }
+        .map-node.completed { border-color: #ffaa00; background: #4a3400; }
+        .map-node h3 { margin: 0 0 10px 0; }
+        .map-connector { width: 8px; height: 30px; background: #555; }
+        .map-connector.unlocked { background: #55ff55; }
+
+        /* TOAST NOTIFICATION */
+        .toast {
+            position: fixed; bottom: 20px; right: 20px; background: #333; color: #fff;
+            border: 4px solid #55ff55; padding: 15px 20px; z-index: 2000;
+            font-weight: bold; text-transform: uppercase; box-shadow: 5px 5px 0px rgba(0,0,0,0.5);
+            opacity: 0; transform: translateY(20px); transition: all 0.3s ease; pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.error { border-color: #ff5555; color: #ff5555; }
+
+        /* GRAMMAR ACADEMY */
+        .grammar-card { background: #e3d2a6; border: 4px solid #4a3424; padding: 15px; margin-bottom: 15px; color: #000; box-shadow: 4px 4px 0 #24160d; }
+        .grammar-card h3 { background: #6e4e37; color: #fff; padding: 5px 10px; margin: -15px -15px 10px -15px; border-bottom: 4px solid #4a3424; }
+        .grammar-card ul { margin: 0; padding-left: 20px; }
+        .grammar-card li { margin-bottom: 5px; }
+
+        @media(max-width: 600px) {
+            .nav-menu { flex-direction: column; align-items: stretch; }
+            .nav-btn { width: 100%; text-align: center; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div style="font-weight: bold; font-size: 14pt;">🛠️ PROGRESS: <span id="top-level">Lv.1</span></div>
+        <div class="emerald-wallet">💎 <span id="wallet-amount">0</span></div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="header-overworld">
+        <h1>Kosakata Multiverse</h1>
+        <p>EXPLORE. LEARN. SURVIVE.</p>
+    </div>
+
+    <!-- MAIN NAVIGATION MENU -->
+    <div class="nav-menu">
+        <button class="nav-btn active-tab" id="tab-vocab" onclick="switchView('vocab', this)">📖 Vocab</button>
+        <button class="nav-btn" id="tab-sentences" onclick="switchView('sentences', this)">💬 Sentences</button>
+        <button class="nav-btn" id="tab-flashcards" onclick="switchView('flashcards', this)">🃏 Flashcards</button>
+        <button class="nav-btn" id="tab-quiz" onclick="switchView('quiz', this)">⚔️ Quiz Arena</button>
+        <button class="nav-btn" id="tab-grammar" onclick="switchView('grammar', this)">📚 Grammar</button>
+        <button class="nav-btn" id="tab-map" onclick="switchView('map', this)">🗺️ Map</button>
+        <button class="nav-btn" id="tab-achievements" onclick="switchView('achievements', this)">🏆 Awards</button>
+        <button class="nav-btn" id="tab-stats" onclick="switchView('stats', this)">📊 Stats</button>
+    </div>
+
+    <!-- ================= VIEW 1: BUKU KOSAKATA ================= -->
+    <div id="vocab-view">
+        <div class="page-container theme-overworld">
+            <input type="text" id="search-input" class="search-bar" placeholder="🔍 Cari English / Indonesia..." onkeyup="handleSearch()">
+            <div id="search-info" class="search-stats hidden">Ditemukan: <span id="search-count">0</span> hasil. <button onclick="clearSearch()" style="margin-left:10px; cursor:pointer;">✖ Clear</button></div>
+        </div>
+
+        <div id="vocab-pagination">
+            <div class="page-nav">
+                <button class="page-nav-btn" onclick="prevVocabPage()">⬅️ PREV</button>
+                <span id="vocab-page-indicator">Halaman 1 / 5</span>
+                <button class="page-nav-btn" onclick="nextVocabPage()">NEXT ➡️</button>
+            </div>
+            <div id="vocab-pages-container">
+                <!-- Tabel akan digenerate oleh JS di sini -->
+            </div>
+        </div>
+
+        <!-- Wadah Pencarian -->
+        <div id="search-results-container" class="page-container theme-overworld hidden">
+            <h2>🔍 HASIL PENCARIAN</h2>
+            <table id="search-table">
+                <tr><th style="width: 50%;">English</th><th>Indonesia</th></tr>
+                <tbody id="search-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 2: CONTOH KALIMAT ================= -->
+    <div id="sentences-view" class="hidden">
+        <div class="page-nav">
+            <button class="page-nav-btn" onclick="prevSentPage()">⬅️ PREV</button>
+            <span id="sent-page-indicator">Halaman 1 / 3</span>
+            <button class="page-nav-btn" onclick="nextSentPage()">NEXT ➡️</button>
+        </div>
+        <div id="sent-pages-container">
+            <!-- Tabel Kalimat digenerate JS -->
+        </div>
+    </div>
+
+    <!-- ================= VIEW 3: FLASHCARDS ================= -->
+    <div id="flashcards-view" class="hidden">
+        <div class="page-container theme-village text-center">
+            <h2>🃏 FLASHCARD MODE</h2>
+            <p>Hafalkan kosakata. Klik kartu untuk membalik.</p>
+            
+            <div class="fc-progress" id="fc-progress-text">Card 1 / 25</div>
+            
+            <div class="flashcard-container" onclick="flipCard()">
+                <div class="flashcard" id="flashcard-element">
+                    <div class="flashcard-face flashcard-front" id="fc-front">English</div>
+                    <div class="flashcard-face flashcard-back" id="fc-back">Indonesia</div>
+                </div>
+            </div>
+
+            <div class="fc-controls">
+                <button class="nav-btn" onclick="fcListen(event)">🔊 Listen</button>
+                <button class="nav-btn" onclick="fcPrev()">⬅️ Prev</button>
+                <button class="nav-btn" onclick="fcNext()">Next ➡️</button>
+                <button class="nav-btn" style="background:#55ff55;" onclick="fcRemember()">✅ I Remember</button>
+                <button class="nav-btn" style="background:#ff5555; color:white;" onclick="fcForgot()">❌ I Forgot</button>
+                <button class="nav-btn" style="background:#ffaa00;" onclick="fcShuffle()">🔀 Shuffle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 4: ARENA KUIS ================= -->
+    <div id="quiz-view" class="hidden">
+        <div class="page-container theme-arena">
+            <h2>⚔️ THE ARENA (Uji Nyali) ⚔️</h2>
+            <p>Selesaikan <b style="color:#55ff55;">Daily Challenge</b> hari ini atau pilih mode lain!</p>
+            
+            <!-- Difficulty Selector -->
+            <div id="diff-selector" style="display: flex; justify-content: center; gap: 10px; margin-bottom: 25px; flex-wrap: wrap;">
+                <button id="btn-daily" class="nav-btn diff-btn" onclick="startDailyChallenge(this)">📅 DAILY CHALLENGE</button>
+                <button id="btn-easy" class="nav-btn diff-btn active-tab-easy" onclick="changeDifficulty('easy', this)">🟢 EASY</button>
+                <button id="btn-normal" class="nav-btn diff-btn" onclick="changeDifficulty('normal', this)">🟡 NORMAL</button>
+                <button id="btn-hard" class="nav-btn diff-btn" onclick="changeDifficulty('hard', this)">🔴 HARD</button>
+                <button id="btn-writing" class="nav-btn diff-btn" onclick="changeDifficulty('writing', this)">🟣 WRITING</button>
+                <button id="btn-listening" class="nav-btn diff-btn" onclick="changeDifficulty('listening', this)">🔵 LISTENING</button>
+            </div>
+
+            <!-- Quiz Stats -->
+            <div class="quiz-stats">
+                <span id="hp-display" class="stat-badge hp-badge">Nyawa: ❤️❤️❤️</span>
+                <span id="streak-display" class="stat-badge">🔥 Streak: 0</span>
+                <span id="remaining-display" class="stat-badge">Soal: 0</span>
+            </div>
+
+            <!-- Power Ups -->
+            <div class="powerups-container">
+                <button class="power-btn" id="pu-shield" onclick="buyPowerUp('shield')">🛡️ Shield <span>30 💎</span></button>
+                <button class="power-btn" id="pu-eye" onclick="buyPowerUp('eye')">🔮 Eye of Ender <span>40 💎</span></button>
+                <button class="power-btn" id="pu-apple" onclick="buyPowerUp('apple')">🍎 Golden Apple <span>50 💎</span></button>
+            </div>
+
+            <!-- Quiz Board -->
+            <div id="quiz-container">
+                <h3 id="question-word">Memuat arena...</h3>
+                <button id="listen-again-btn" class="nav-btn hidden" style="margin-bottom:15px;" onclick="playCurrentAudio()">🔊 Play Again</button>
+                
+                <div class="options-grid" id="options-container"></div>
+                
+                <!-- Input for Writing Mode -->
+                <div id="writing-container" class="hidden">
+                    <input type="text" id="writing-input" class="writing-input-box" placeholder="Ketik jawaban English di sini..." autocomplete="off">
+                    <button class="nav-btn" style="background:#55ff55; width:100%; font-size:14pt; padding:15px;" onclick="checkWritingAnswer()">Submit Jawaban</button>
+                </div>
+
+                <p id="quiz-feedback"></p>
+                <button id="next-btn" class="action-btn" onclick="nextQuestion(this)">Lanjut ➔</button>
+                <button id="reset-btn" class="action-btn" onclick="resetQuiz(this)">Mulai Ulang ↻</button>
+            </div>
+            <div class="footer" style="color:#ffeb3b;">FIGHT THE WITHER OF FORGETFULNESS!</div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 5: GRAMMAR ACADEMY ================= -->
+    <div id="grammar-view" class="hidden">
+        <div class="page-container theme-village">
+            <h2>📚 GRAMMAR ACADEMY</h2>
+            <p>Pelajari dasar tata bahasa Inggris di sini.</p>
+
+            <div class="grammar-card">
+                <h3>1. To Be (Am, Is, Are)</h3>
+                <p>Digunakan untuk menjelaskan subjek (kata benda, sifat, atau tempat).</p>
+                <ul>
+                    <li><b>I am</b> happy. (Saya senang)</li>
+                    <li><b>He/She/It is</b> a doctor. (Dia seorang dokter)</li>
+                    <li><b>You/We/They are</b> students. (Kalian/Kami/Mereka adalah siswa)</li>
+                </ul>
+            </div>
+
+            <div class="grammar-card">
+                <h3>2. Simple Present Tense</h3>
+                <p>Untuk kebiasaan (habit) atau fakta.</p>
+                <ul>
+                    <li><b>I play</b> Minecraft every day.</li>
+                    <li><b>He plays</b> outside. <i>(Tambah -s/es untuk He/She/It)</i></li>
+                    <li>Do you like apples? / Does she like apples?</li>
+                </ul>
+            </div>
+
+            <div class="grammar-card">
+                <h3>3. Simple Past Tense</h3>
+                <p>Untuk kejadian yang sudah berlalu (masa lalu).</p>
+                <ul>
+                    <li><b>I walked</b> to school yesterday. <i>(Regular: tambah -ed)</i></li>
+                    <li><b>I ate</b> pizza last night. <i>(Irregular verb: eat -> ate)</i></li>
+                </ul>
+            </div>
+            
+            <div class="grammar-card">
+                <h3>4. Present Continuous</h3>
+                <p>Kejadian yang sedang berlangsung saat ini.</p>
+                <ul>
+                    <li>Rumus: <b>To Be + Verb-ing</b></li>
+                    <li><b>I am reading</b> a book now.</li>
+                    <li><b>They are building</b> a house.</li>
+                </ul>
+            </div>
+            
+            <div class="grammar-card">
+                <h3>5. Question Words (5W 1H)</h3>
+                <ul>
+                    <li><b>What</b> (Apa) - What is this?</li>
+                    <li><b>Who</b> (Siapa) - Who are you?</li>
+                    <li><b>Where</b> (Dimana) - Where do you live?</li>
+                    <li><b>When</b> (Kapan) - When is your birthday?</li>
+                    <li><b>Why</b> (Mengapa) - Why are you sad?</li>
+                    <li><b>How</b> (Bagaimana) - How are you?</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 6: MULTIVERSE MAP ================= -->
+    <div id="map-view" class="hidden">
+        <div class="page-container theme-deepdark" style="text-align: center;">
+            <h2>🗺️ MULTIVERSE MAP</h2>
+            <p>Perjalanan Mastery kamu. Kuasai vocabulary untuk membuka area baru!</p>
+            
+            <div class="map-container" id="map-nodes-container">
+                <!-- Map Nodes digenerate JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 7: ACHIEVEMENTS ================= -->
+    <div id="achievements-view" class="hidden">
+        <div class="page-container theme-end">
+            <h2>🏆 ACHIEVEMENTS</h2>
+            <p>Buka pencapaian dengan bermain kuis dan menguasai kosakata.</p>
+            <div class="achievements-grid" id="achievements-grid">
+                <!-- Achievements digenerate JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 8: PLAYER STATS ================= -->
+    <div id="stats-view" class="hidden">
+        <div class="page-container theme-overworld">
+            <h2>📊 PLAYER STATS</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Level & EXP</h4>
+                    <p id="stat-level">Lv 1</p>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="bar-exp" style="width: 0%;"></div>
+                        <span class="progress-text" id="text-exp">0 / 5 EXP</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h4>Vocab Mastery</h4>
+                    <p id="stat-mastery">0%</p>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="bar-mastery" style="width: 0%;"></div>
+                        <span class="progress-text" id="text-mastery">0 / 125</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h4>Akurasi Kuis</h4>
+                    <p id="stat-accuracy">0%</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Soal Dijawab</h4>
+                    <p id="stat-total-q">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Jawaban Benar</h4>
+                    <p id="stat-correct" style="color:#55ff55;">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Jawaban Salah</h4>
+                    <p id="stat-wrong" style="color:#ff5555;">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Best Streak</h4>
+                    <p id="stat-best-streak" style="color:#ffaa00;">0 🔥</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Daily Streak</h4>
+                    <p id="stat-daily-streak" style="color:#00ffff;">0 📅</p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="nav-btn" style="background:#ffaa00;" onclick="saveProgressBtn()">💾 Save Progress</button>
+                <button class="nav-btn" style="background:#ff5555; color:white;" onclick="resetAllProgress()">🔄 Reset Semua Progress</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST ELEMENT -->
+    <div id="toast" class="toast">Notifikasi!</div>
+
+    <script>
+        /* =========================================
+           DATA MENTAH: VOCABULARY & SENTENCES
+           ========================================= */
+        const rawVocabData = [
+            { cat: "Overworld", eng: "Wake up", ind: "Bangun tidur" },
+            { cat: "Overworld", eng: "Take a shower", ind: "Mandi" },
+            { cat: "Overworld", eng: "Brush teeth", ind: "Menggosok gigi" },
+            { cat: "Overworld", eng: "Have breakfast", ind: "Sarapan" },
+            { cat: "Overworld", eng: "Study", ind: "Belajar" },
+            { cat: "Overworld", eng: "Read", ind: "Membaca" },
+            { cat: "Overworld", eng: "Write", ind: "Menulis" },
+            { cat: "Overworld", eng: "Clean", ind: "Membersihkan" },
+            { cat: "Overworld", eng: "Cook", ind: "Memasak" },
+            { cat: "Overworld", eng: "Wash", ind: "Mencuci" },
+            { cat: "Overworld", eng: "Play", ind: "Bermain" },
+            { cat: "Overworld", eng: "Rest / Relax", ind: "Beristirahat / Bersantai" },
+            { cat: "Overworld", eng: "Watch TV", ind: "Menonton TV" },
+            { cat: "Overworld", eng: "Listen to music", ind: "Mendengarkan musik" },
+            { cat: "Overworld", eng: "Talk / Speak", ind: "Berbicara" },
+            { cat: "Overworld", eng: "Eat", ind: "Makan" },
+            { cat: "Overworld", eng: "Drink", ind: "Minum" },
+            { cat: "Overworld", eng: "Sleep", ind: "Tidur" },
+            { cat: "Overworld", eng: "Walk", ind: "Berjalan" },
+            { cat: "Overworld", eng: "Run", ind: "Berlari" },
+            { cat: "Overworld", eng: "Swim", ind: "Berenang" },
+            { cat: "Overworld", eng: "Jump", ind: "Melompat" },
+            { cat: "Overworld", eng: "Build", ind: "Membangun" },
+            { cat: "Overworld", eng: "Work", ind: "Bekerja" },
+            { cat: "Overworld", eng: "Buy", ind: "Membeli" },
+            { cat: "Overworld", eng: "Sell", ind: "Menjual" },
+
+            { cat: "Nether", eng: "Happy", ind: "Senang / Bahagia" },
+            { cat: "Nether", eng: "Sad", ind: "Sedih" },
+            { cat: "Nether", eng: "Angry / Mad", ind: "Marah" },
+            { cat: "Nether", eng: "Scared / Afraid", ind: "Takut" },
+            { cat: "Nether", eng: "Nervous", ind: "Gugup" },
+            { cat: "Nether", eng: "Excited", ind: "Antusias / Bersemangat" },
+            { cat: "Nether", eng: "Bored", ind: "Bosan" },
+            { cat: "Nether", eng: "Tired / Exhausted", ind: "Lelah / Sangat lelah" },
+            { cat: "Nether", eng: "Confused", ind: "Bingung" },
+            { cat: "Nether", eng: "Surprised", ind: "Terkejut" },
+            { cat: "Nether", eng: "Proud", ind: "Bangga" },
+            { cat: "Nether", eng: "Calm", ind: "Tenang" },
+            { cat: "Nether", eng: "Lonely", ind: "Kesepian" },
+            { cat: "Nether", eng: "Brave", ind: "Berani" },
+            { cat: "Nether", eng: "Confident", ind: "Percaya diri" },
+            { cat: "Nether", eng: "Annoyed", ind: "Kesal" },
+            { cat: "Nether", eng: "Jealous", ind: "Cemburu" },
+            { cat: "Nether", eng: "Curious", ind: "Penasaran" },
+            { cat: "Nether", eng: "Hopeful", ind: "Penuh Harapan" },
+            { cat: "Nether", eng: "Guilty", ind: "Merasa Bersalah" },
+            { cat: "Nether", eng: "Anxious", ind: "Cemas" },
+            { cat: "Nether", eng: "Disappointed", ind: "Kecewa" },
+            { cat: "Nether", eng: "Frustrated", ind: "Frustrasi" },
+            { cat: "Nether", eng: "Shocked", ind: "Kaget" },
+            { cat: "Nether", eng: "Worried", ind: "Khawatir" },
+
+            { cat: "The End", eng: "Teacher", ind: "Guru" },
+            { cat: "The End", eng: "Student", ind: "Pelajar / Mahasiswa" },
+            { cat: "The End", eng: "Doctor", ind: "Dokter" },
+            { cat: "The End", eng: "Nurse", ind: "Perawat" },
+            { cat: "The End", eng: "Police officer", ind: "Polisi" },
+            { cat: "The End", eng: "Farmer", ind: "Petani" },
+            { cat: "The End", eng: "Chef / Cook", ind: "Koki / Juru masak" },
+            { cat: "The End", eng: "Driver", ind: "Sopir / Pengemudi" },
+            { cat: "The End", eng: "Pilot", ind: "Pilot" },
+            { cat: "The End", eng: "Engineer", ind: "Insinyur / Teknisi" },
+            { cat: "The End", eng: "Mechanic", ind: "Montir / Mekanik" },
+            { cat: "The End", eng: "Artist", ind: "Seniman / Pelukis" },
+            { cat: "The End", eng: "Singer", ind: "Penyanyi" },
+            { cat: "The End", eng: "Writer / Author", ind: "Penulis" },
+            { cat: "The End", eng: "Scientist", ind: "Ilmuwan" },
+            { cat: "The End", eng: "Firefighter", ind: "Pemadam Kebakaran" },
+            { cat: "The End", eng: "Dentist", ind: "Dokter Gigi" },
+            { cat: "The End", eng: "Lawyer", ind: "Pengacara" },
+            { cat: "The End", eng: "Baker", ind: "Pembuat Roti" },
+            { cat: "The End", eng: "Carpenter", ind: "Tukang Kayu" },
+            { cat: "The End", eng: "Architect", ind: "Arsitek" },
+            { cat: "The End", eng: "Programmer", ind: "Programmer" },
+            { cat: "The End", eng: "Plumber", ind: "Tukang Ledeng" },
+            { cat: "The End", eng: "Tailor", ind: "Penjahit" },
+            { cat: "The End", eng: "Hairdresser", ind: "Penata Rambut" },
+
+            { cat: "Deep Dark", eng: "Weather", ind: "Cuaca" },
+            { cat: "Deep Dark", eng: "Rain", ind: "Hujan" },
+            { cat: "Deep Dark", eng: "Snow", ind: "Salju" },
+            { cat: "Deep Dark", eng: "Wind", ind: "Angin" },
+            { cat: "Deep Dark", eng: "Storm", ind: "Badai" },
+            { cat: "Deep Dark", eng: "Cloud", ind: "Awan" },
+            { cat: "Deep Dark", eng: "Sun", ind: "Matahari" },
+            { cat: "Deep Dark", eng: "Moon", ind: "Bulan" },
+            { cat: "Deep Dark", eng: "Star", ind: "Bintang" },
+            { cat: "Deep Dark", eng: "Thunder", ind: "Guruh / Guntur" },
+            { cat: "Deep Dark", eng: "Lightning", ind: "Petir / Kilat" },
+            { cat: "Deep Dark", eng: "Hot", ind: "Panas" },
+            { cat: "Deep Dark", eng: "Cold", ind: "Dingin" },
+            { cat: "Deep Dark", eng: "Earthquake", ind: "Gempa bumi" },
+            { cat: "Deep Dark", eng: "Rainbow", ind: "Pelangi" },
+            { cat: "Deep Dark", eng: "Fog", ind: "Kabut" },
+            { cat: "Deep Dark", eng: "Mountain", ind: "Gunung" },
+            { cat: "Deep Dark", eng: "River", ind: "Sungai" },
+            { cat: "Deep Dark", eng: "Volcano", ind: "Gunung Berapi" },
+            { cat: "Deep Dark", eng: "Hurricane", ind: "Angin Puting Beliung" },
+            { cat: "Deep Dark", eng: "Drought", ind: "Kekeringan" },
+            { cat: "Deep Dark", eng: "Flood", ind: "Banjir" },
+            { cat: "Deep Dark", eng: "Tsunami", ind: "Gelombang Pasang" },
+            { cat: "Deep Dark", eng: "Breeze", ind: "Angin Sepoi-sepoi" },
+            { cat: "Deep Dark", eng: "Cave", ind: "Gua" },
+            { cat: "Deep Dark", eng: "Forest", ind: "Hutan" },
+
+            { cat: "Ocean Monument", eng: "Rice", ind: "Beras / Nasi" },
+            { cat: "Ocean Monument", eng: "Bread", ind: "Roti" },
+            { cat: "Ocean Monument", eng: "Meat", ind: "Daging" },
+            { cat: "Ocean Monument", eng: "Fish", ind: "Ikan" },
+            { cat: "Ocean Monument", eng: "Egg", ind: "Telur" },
+            { cat: "Ocean Monument", eng: "Vegetable", ind: "Sayuran" },
+            { cat: "Ocean Monument", eng: "Fruit", ind: "Buah" },
+            { cat: "Ocean Monument", eng: "Milk", ind: "Susu" },
+            { cat: "Ocean Monument", eng: "Coffee", ind: "Kopi" },
+            { cat: "Ocean Monument", eng: "Tea", ind: "Teh" },
+            { cat: "Ocean Monument", eng: "Sugar", ind: "Gula" },
+            { cat: "Ocean Monument", eng: "Salt", ind: "Garam" },
+            { cat: "Ocean Monument", eng: "Soup", ind: "Sup" },
+            { cat: "Ocean Monument", eng: "Noodle", ind: "Mi" },
+            { cat: "Ocean Monument", eng: "Water", ind: "Air" },
+            { cat: "Ocean Monument", eng: "Cheese", ind: "Keju" },
+            { cat: "Ocean Monument", eng: "Chicken", ind: "Ayam" },
+            { cat: "Ocean Monument", eng: "Potato", ind: "Kentang" },
+            { cat: "Ocean Monument", eng: "Tomato", ind: "Tomat" },
+            { cat: "Ocean Monument", eng: "Butter", ind: "Mentega" },
+            { cat: "Ocean Monument", eng: "Burger", ind: "Burger" },
+            { cat: "Ocean Monument", eng: "Pizza", ind: "Pizza" },
+            { cat: "Ocean Monument", eng: "Sausage", ind: "Sosis" },
+            { cat: "Ocean Monument", eng: "Salad", ind: "Salad" },
+            { cat: "Ocean Monument", eng: "Chocolate", ind: "Cokelat" }
+        ];
+
+        const rawSentenceData = [
+            { page: "Aktivitas Harian", eng: "I wake up early every morning.", ind: "Saya bangun awal setiap pagi." },
+            { page: "Aktivitas Harian", eng: "The teacher writes on the board.", ind: "Guru menulis di papan tulis." },
+            { page: "Aktivitas Harian", eng: "It is raining outside right now.", ind: "Di luar sedang hujan sekarang." },
+            { page: "Aktivitas Harian", eng: "I want to eat fried chicken.", ind: "Saya ingin makan ayam goreng." },
+            { page: "Aktivitas Harian", eng: "My father is reading a book.", ind: "Ayah saya sedang membaca buku." },
+            { page: "Aktivitas Harian", eng: "We play games in the afternoon.", ind: "Kami bermain game di sore hari." },
+            { page: "Aktivitas Harian", eng: "Can I have some water, please?", ind: "Bolehkah saya minta sedikit air?" },
+            { page: "Aktivitas Harian", eng: "I like putting cheese on my bread.", ind: "Saya suka menaruh keju di roti saya." },
+            { page: "Aktivitas Harian", eng: "They build a big house together.", ind: "Mereka membangun rumah besar bersama-sama." },
+            { page: "Aktivitas Harian", eng: "She buys apples at the market.", ind: "Dia membeli apel di pasar." },
+            
+            { page: "Emosi & Perasaan", eng: "She is very happy today.", ind: "Dia sangat senang hari ini." },
+            { page: "Emosi & Perasaan", eng: "I feel very sad right now.", ind: "Saya merasa sangat sedih sekarang." },
+            { page: "Emosi & Perasaan", eng: "He is angry because he lost his book.", ind: "Dia marah karena kehilangan bukunya." },
+            { page: "Emosi & Perasaan", eng: "Don't be scared of the dark.", ind: "Jangan takut pada kegelapan." },
+            { page: "Emosi & Perasaan", eng: "We were surprised to see that creeper.", ind: "Kami terkejut melihat creeper itu." },
+            { page: "Emosi & Perasaan", eng: "Do not be nervous during the exam.", ind: "Jangan gugup saat ujian." },
+            { page: "Emosi & Perasaan", eng: "They are excited to go to The End.", ind: "Mereka antusias pergi ke The End." },
+            { page: "Emosi & Perasaan", eng: "He feels tired after running.", ind: "Dia merasa lelah setelah berlari." },
+            { page: "Emosi & Perasaan", eng: "I am proud of my exam results.", ind: "Saya bangga dengan hasil ujian saya." },
+            { page: "Emosi & Perasaan", eng: "She is curious about the new game.", ind: "Dia penasaran tentang permainan baru itu." },
+
+            { page: "Profesi & Lingkungan", eng: "The doctor helps sick people.", ind: "Dokter membantu orang sakit." },
+            { page: "Profesi & Lingkungan", eng: "A mechanic fixes broken cars.", ind: "Seorang montir memperbaiki mobil yang rusak." },
+            { page: "Profesi & Lingkungan", eng: "The farmer plants wheat in the field.", ind: "Petani menanam gandum di ladang." },
+            { page: "Profesi & Lingkungan", eng: "The police officer keeps the village safe.", ind: "Polisi menjaga keamanan desa." },
+            { page: "Profesi & Lingkungan", eng: "The chef makes a delicious cake.", ind: "Koki membuat kue yang lezat." },
+            { page: "Profesi & Lingkungan", eng: "The dentist checks my teeth.", ind: "Dokter gigi memeriksa gigi saya." },
+            { page: "Profesi & Lingkungan", eng: "Look at the beautiful rainbow!", ind: "Lihatlah pelangi yang indah itu!" },
+            { page: "Profesi & Lingkungan", eng: "The mountain is very high.", ind: "Gunung itu sangat tinggi." },
+            { page: "Profesi & Lingkungan", eng: "A strong storm is coming tonight.", ind: "Badai kuat akan datang malam ini." },
+            { page: "Profesi & Lingkungan", eng: "We explored a very dark cave.", ind: "Kami menjelajahi gua yang sangat gelap." }
+        ];
+
+        const mapCategories = ["Overworld", "Nether", "The End", "Deep Dark", "Ocean Monument"];
+        
+        const achievementData = [
+            { id: "first_step", title: "First Step", desc: "Jawab 1 soal dengan benar", icon: "🏆" },
+            { id: "monster_slayer", title: "Monster Slayer", desc: "Jawab 10 soal dengan benar", icon: "⚔️" },
+            { id: "combo_master", title: "Combo Master", desc: "Dapatkan streak 5", icon: "🔥" },
+            { id: "emerald_col", title: "Emerald Collector", desc: "Dapatkan 50 jawaban benar", icon: "💎" },
+            { id: "overworld_exp", title: "Overworld Explorer", desc: "Selesaikan semua vocab Overworld", icon: "🌲" },
+            { id: "nether_exp", title: "Nether Explorer", desc: "Selesaikan semua vocab Nether", icon: "🌋" },
+            { id: "ender_challenger", title: "Ender Challenger", desc: "Selesaikan 10 soal Hard Mode", icon: "🌌" },
+            { id: "vocab_master", title: "Vocabulary Master", desc: "Kuasai semua vocabulary!", icon: "👑" }
+        ];
+
+        /* =========================================
+           STATE & LOCAL STORAGE MANAGER
+           ========================================= */
+        const STORAGE_KEY = "MC_Vocab_SaveData";
+        
+        let pData = {
+            level: 1, exp: 0, hp: 3,
+            correct: 0, wrong: 0, total: 0,
+            streak: 0, bestStreak: 0, emeralds: 0,
+            hardCompleted: 0,
+            dailyStreak: 0, lastDailyDate: "", dailyCompleted: false,
+            achievements: [], vocabMastery: [],
+            lastDifficulty: "easy"
+        };
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    pData = { ...pData, ...JSON.parse(saved) };
+                }
+                checkDailyReset();
+            } catch (e) {
+                console.error("Local Storage Error", e);
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(pData));
+            } catch (e) {
+                console.error("Local Storage Full/Error", e);
+            }
+        }
+
+        function saveProgressBtn() {
+            saveData();
+            showToast("💾 Progress berhasil disimpan!");
+        }
+
+        function resetAllProgress() {
+            if(confirm("Yakin ingin menghapus SEMUA progress? Level, Emerald, dan Achievement akan hilang!")) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        }
+
+        function checkDailyReset() {
+            const today = new Date().toDateString();
+            if (pData.lastDailyDate !== today) {
+                pData.lastDailyDate = today;
+                pData.dailyCompleted = false;
+                saveData();
+            }
+        }
+
+        /* =========================================
+           UI & RENDER GENERATORS
+           ========================================= */
+        
+        function renderVocabPages() {
+            const container = document.getElementById('vocab-pages-container');
+            container.innerHTML = '';
+            
+            const themes = ["theme-overworld", "theme-nether", "theme-end", "theme-deepdark", "theme-ocean"];
+            
+            mapCategories.forEach((cat, index) => {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = `page-container ${themes[index]} vocab-page ${index === 0 ? '' : 'hidden'}`;
+                
+                let html = `<h2>DIMENSI ${index+1}: ${cat.toUpperCase()}</h2>
+                            <p><i>(Klik kata untuk cari, klik 🔊 untuk mendengar)</i></p>
+                            <table><tr><th style="width: 50%;">English Vocabulary</th><th>Arti (Bahasa Indonesia)</th></tr>`;
+                
+                const filtered = rawVocabData.filter(v => v.cat === cat);
+                filtered.forEach(item => {
+                    html += `<tr>
+                                <td>
+                                    <span class="searchable-word" onclick="searchGoogle('${item.eng}')">${item.eng}</span>
+                                    <button class="speak-btn" onclick="speak('${item.eng.replace("'", "\\'")}', event)">🔊</button>
+                                </td>
+                                <td>${item.ind}</td>
+                             </tr>`;
+                });
+                
+                html += `</table>`;
+                pageDiv.innerHTML = html;
+                container.appendChild(pageDiv);
+            });
+        }
+
+        function renderSentencePages() {
+            const container = document.getElementById('sent-pages-container');
+            container.innerHTML = '';
+            
+            const categories = [...new Set(rawSentenceData.map(s => s.page))];
+            categories.forEach((cat, index) => {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = `page-container theme-village sent-page ${index === 0 ? '' : 'hidden'}`;
+                
+                let html = `<h2>🏡 HALAMAN ${index+1}: ${cat.toUpperCase()}</h2>
+                            <table><tr><th style="width: 55%;">English Sentences</th><th>Arti (Bahasa Indonesia)</th></tr>`;
+                
+                const filtered = rawSentenceData.filter(s => s.page === cat);
+                filtered.forEach(item => {
+                    html += `<tr>
+                                <td>${item.eng} <button class="speak-btn" onclick="speak('${item.eng.replace("'", "\\'")}', event)">🔊</button></td>
+                                <td>${item.ind}</td>
+                             </tr>`;
+                });
+                
+                html += `</table><div class="footer" style="color:#000;">LEARN TO SPEAK LIKE A VILLAGER! (Hrmmm...)</div>`;
+                pageDiv.innerHTML = html;
+                container.appendChild(pageDiv);
+            });
+        }
+
+        function triggerTapEffect(element) {
+            if (!element) return;
+            element.classList.remove('tap-glow'); void element.offsetWidth; element.classList.add('tap-glow');    
+        }
+
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.className = `toast show ${isError ? 'error' : ''}`;
+            setTimeout(() => { t.classList.remove('show'); }, 3000);
+        }
+
+        /* =========================================
+           PAGINATION & TABS LOGIC
+           ========================================= */
+        let currentVocabPage = 0;
+        let currentSentPage = 0;
+
+        function showVocabPage(index) {
+            const pages = document.querySelectorAll('.vocab-page');
+            if(pages.length === 0) return;
+            if (index < 0) index = pages.length - 1;
+            if (index >= pages.length) index = 0;
+            currentVocabPage = index;
+            pages.forEach((page, i) => { i === index ? page.classList.remove('hidden') : page.classList.add('hidden'); });
+            document.getElementById('vocab-page-indicator').innerText = `Halaman ${currentVocabPage + 1} / ${pages.length}`;
+        }
+        function prevVocabPage() { showVocabPage(currentVocabPage - 1); }
+        function nextVocabPage() { showVocabPage(currentVocabPage + 1); }
+
+        function showSentPage(index) {
+            const pages = document.querySelectorAll('.sent-page');
+            if(pages.length === 0) return;
+            if (index < 0) index = pages.length - 1;
+            if (index >= pages.length) index = 0;
+            currentSentPage = index;
+            pages.forEach((page, i) => { i === index ? page.classList.remove('hidden') : page.classList.add('hidden'); });
+            document.getElementById('sent-page-indicator').innerText = `Halaman ${currentSentPage + 1} / ${pages.length}`;
+        }
+        function prevSentPage() { showSentPage(currentSentPage - 1); }
+        function nextSentPage() { showSentPage(currentSentPage + 1); }
+
+        function switchView(view, btnElement) {
+            triggerTapEffect(btnElement);
+            const views = ['vocab', 'sentences', 'flashcards', 'quiz', 'grammar', 'map', 'achievements', 'stats'];
+            views.forEach(v => {
+                const el = document.getElementById(v + '-view');
+                if(el) el.classList.toggle('hidden', v !== view);
+            });
+            
+            document.querySelectorAll('.nav-menu .nav-btn').forEach(btn => btn.classList.remove('active-tab'));
+            if(btnElement) btnElement.classList.add('active-tab');
+            
+            if(view === 'stats') updateStatsUI();
+            if(view === 'map') renderMap();
+            if(view === 'achievements') renderAchievements();
+            if(view === 'flashcards' && fcQueue.length === 0) initFlashcards();
+        }
+
+        /* =========================================
+           FEATURES: TTS & SEARCH
+           ========================================= */
+        function speak(text, e) {
+            if(e) e.stopPropagation();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop prev audio
+                let utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = 0.8;
+                window.speechSynthesis.speak(utter);
+            }
+        }
+
+        function searchGoogle(term) {
+            setTimeout(() => window.open(`https://www.google.com/search?q=${encodeURIComponent(term)}`, '_blank'), 200);
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const mainPages = document.getElementById('vocab-pagination');
+            const searchContainer = document.getElementById('search-results-container');
+            const tbody = document.getElementById('search-tbody');
+            
+            if (query.length === 0) {
+                mainPages.classList.remove('hidden');
+                searchContainer.classList.add('hidden');
+                document.getElementById('search-info').classList.add('hidden');
+                return;
+            }
+            
+            mainPages.classList.add('hidden');
+            searchContainer.classList.remove('hidden');
+            document.getElementById('search-info').classList.remove('hidden');
+            
+            tbody.innerHTML = '';
+            let count = 0;
+            
+            rawVocabData.forEach(item => {
+                if (item.eng.toLowerCase().includes(query) || item.ind.toLowerCase().includes(query)) {
+                    count++;
+                    tbody.innerHTML += `<tr>
+                        <td>${item.eng} <button class="speak-btn" onclick="speak('${item.eng.replace("'", "\\'")}', event)">🔊</button></td>
+                        <td>${item.ind}</td>
+                    </tr>`;
+                }
+            });
+
+            document.getElementById('search-count').innerText = count;
+            if(count === 0) {
+                tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; color:#ff5555;">« 🔍 Vocabulary tidak ditemukan! »</td></tr>`;
+            }
+        }
+        
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            handleSearch();
+        }
+
+        /* =========================================
+           FEATURE: FLASHCARDS
+           ========================================= */
+        let fcQueue = [];
+        let fcIndex = 0;
+        let isFlipped = false;
+
+        function initFlashcards() {
+            fcQueue = [...rawVocabData].sort(() => Math.random() - 0.5);
+            fcIndex = 0;
+            updateFlashcardUI();
+        }
+
+        function updateFlashcardUI() {
+            if(fcQueue.length === 0) return;
+            const card = fcQueue[fcIndex];
+            document.getElementById('fc-front').innerText = card.eng;
+            document.getElementById('fc-back').innerText = card.ind;
+            document.getElementById('fc-progress-text').innerText = `Card ${fcIndex + 1} / ${fcQueue.length}`;
+            
+            const cardEl = document.getElementById('flashcard-element');
+            isFlipped = false;
+            cardEl.classList.remove('flipped');
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            document.getElementById('flashcard-element').classList.toggle('flipped', isFlipped);
+        }
+
+        function fcListen(e) { e.stopPropagation(); speak(fcQueue[fcIndex].eng, e); }
+        function fcNext() { if(fcIndex < fcQueue.length - 1) { fcIndex++; updateFlashcardUI(); } }
+        function fcPrev() { if(fcIndex > 0) { fcIndex--; updateFlashcardUI(); } }
+        function fcShuffle() { initFlashcards(); triggerTapEffect(document.querySelector('.fc-controls button:last-child')); }
+        
+        function fcRemember() {
+            const word = fcQueue[fcIndex].eng;
+            if(!pData.vocabMastery.includes(word)) {
+                pData.vocabMastery.push(word);
+                checkAchievements();
+                saveData();
+                showToast(`✅ "${word}" masuk ke penguasaan!`);
+            }
+            fcNext();
+        }
+        function fcForgot() {
+            flipCard();
+        }
+
+        /* =========================================
+           FEATURE: QUIZ SYSTEM & GAME LOGIC
+           ========================================= */
+        let availableQuestions = [];
+        let currentQuestion = {};
+        let isDailyMode = false;
+        
+        // Power ups state (per session)
+        let puShieldActive = false;
+
+        function changeDifficulty(diff, btnElement) {
+            triggerTapEffect(btnElement);
+            pData.lastDifficulty = diff;
+            isDailyMode = false;
+            
+            document.querySelectorAll('#diff-selector .diff-btn').forEach(b => {
+                b.className = 'nav-btn diff-btn';
+            });
+            btnElement.classList.add(`active-tab-${diff}`);
+            
+            setTimeout(() => resetQuiz(null), 200); 
+        }
+
+        function startDailyChallenge(btnElement) {
+            triggerTapEffect(btnElement);
+            if(pData.dailyCompleted) {
+                showToast("📅 Kamu sudah menyelesaikan tantangan hari ini. Kembali besok!", true);
+                return;
+            }
+            isDailyMode = true;
+            document.querySelectorAll('#diff-selector .diff-btn').forEach(b => b.className = 'nav-btn diff-btn');
+            btnElement.classList.add('active-tab-easy'); // Style override
+            
+            setTimeout(() => resetQuiz(null), 200);
+        }
+
+        function generateDailySet() {
+            // Simple deterministic shuffle based on date
+            const dateStr = new Date().toDateString();
+            let seed = 0;
+            for(let i=0; i<dateStr.length; i++) seed += dateStr.charCodeAt(i);
+            
+            let temp = [...rawVocabData];
+            for (let i = temp.length - 1; i > 0; i--) {
+                let j = (seed + i) % (i + 1);
+                [temp[i], temp[j]] = [temp[j], temp[i]];
+            }
+            return temp.slice(0, 10);
+        }
+
+        function resetQuiz(btnElement) {
+            if(btnElement) triggerTapEffect(btnElement);
+            
+            if(isDailyMode) {
+                availableQuestions = generateDailySet();
+                pData.lastDifficulty = 'normal'; // default style for daily
+            } else if(pData.lastDifficulty === 'hard' || pData.lastDifficulty === 'writing') {
+                availableQuestions = [...rawSentenceData];
+            } else {
+                availableQuestions = [...rawVocabData];
+            }
+            
+            pData.hp = 3; 
+            puShieldActive = false;
+            updateQuizHeader();
+            setTimeout(loadQuestion, 200);
+        }
+
+        function playCurrentAudio() {
+            if(currentQuestion && currentQuestion.eng) speak(currentQuestion.eng);
+        }
+
+        function loadQuestion() {
+            document.getElementById('quiz-feedback').innerHTML = '';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('reset-btn').style.display = 'none';
+            
+            const optionsContainer = document.getElementById('options-container');
+            const writingContainer = document.getElementById('writing-container');
+            const listenBtn = document.getElementById('listen-again-btn');
+            
+            optionsContainer.innerHTML = '';
+            document.getElementById('writing-input').value = '';
+            
+            let diff = pData.lastDifficulty;
+
+            if (availableQuestions.length === 0) {
+                handleQuizComplete();
+                return;
+            }
+
+            const randIndex = Math.floor(Math.random() * availableQuestions.length);
+            currentQuestion = availableQuestions.splice(randIndex, 1)[0];
+            
+            updateQuizHeader();
+
+            let qText = "";
+            let correctOpt = "";
+            let propWrong = "";
+            let sourceList = (diff === 'hard' || diff === 'writing') ? rawSentenceData : rawVocabData;
+
+            listenBtn.classList.add('hidden');
+            optionsContainer.classList.remove('hidden');
+            writingContainer.classList.add('hidden');
+
+            if (diff === 'easy') {
+                qText = `Apa arti dari:\n"${currentQuestion.eng}" ?`;
+                correctOpt = currentQuestion.ind;
+                propWrong = 'ind';
+            } else if (diff === 'normal') {
+                qText = `Apa bahasa Inggrisnya:\n"${currentQuestion.ind}" ?`;
+                correctOpt = currentQuestion.eng;
+                propWrong = 'eng';
+            } else if (diff === 'hard') {
+                qText = `Terjemahkan kalimat:\n"${currentQuestion.ind}"`;
+                correctOpt = currentQuestion.eng;
+                propWrong = 'eng';
+            } else if (diff === 'writing') {
+                qText = `Ketik terjemahan bahasa Inggrisnya:\n"${currentQuestion.ind}"`;
+                correctOpt = currentQuestion.eng;
+                optionsContainer.classList.add('hidden');
+                writingContainer.classList.remove('hidden');
+                document.getElementById('question-word').innerText = qText;
+                document.getElementById('writing-input').focus();
+                return; // skip options generation
+            } else if (diff === 'listening') {
+                qText = `🔊 Dengarkan dan pilih arti yang tepat!`;
+                correctOpt = currentQuestion.ind;
+                propWrong = 'ind';
+                listenBtn.classList.remove('hidden');
+                setTimeout(() => playCurrentAudio(), 500);
+            }
+
+            document.getElementById('question-word').innerText = qText;
+
+            let options = [correctOpt];
+            let attempts = 0;
+            while (options.length < 4 && attempts < 100) {
+                attempts++;
+                const rWrong = sourceList[Math.floor(Math.random() * sourceList.length)][propWrong];
+                if (!options.includes(rWrong)) options.push(rWrong);
+            }
+
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.className = 'mc-btn quiz-opt-btn';
+                btn.onclick = () => checkMultipleChoice(opt, correctOpt, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkMultipleChoice(selected, correctOpt, btnClicked) {
+            triggerTapEffect(btnClicked);
+            const allBtns = document.querySelectorAll('.quiz-opt-btn');
+            allBtns.forEach(b => b.disabled = true);
+            processAnswerResult(selected === correctOpt, correctOpt, btnClicked, allBtns);
+        }
+
+        function checkWritingAnswer() {
+            let userAns = document.getElementById('writing-input').value.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+            let correctAns = currentQuestion.eng.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+            
+            if(userAns === '') return;
+            processAnswerResult(userAns === correctAns, currentQuestion.eng, null, null);
+            document.getElementById('writing-input').disabled = true;
+        }
+
+        function processAnswerResult(isCorrect, correctOpt, btnClicked, allBtns) {
+            const feedback = document.getElementById('quiz-feedback');
+            pData.total++;
+
+            if (isCorrect) {
+                if(btnClicked) btnClicked.classList.add('correct');
+                pData.correct++;
+                pData.streak++;
+                if(pData.streak > pData.bestStreak) pData.bestStreak = pData.streak;
+                
+                // Rewards
+                let earnedEm = 10;
+                let comboMsg = "";
+                if(pData.streak > 0 && pData.streak % 5 === 0) {
+                    earnedEm += 25;
+                    comboMsg = "<br><span style='color:#00ffff;'>🔥 COMBO! +25 Emeralds</span>";
+                }
+                pData.emeralds += earnedEm;
+                
+                addExp(1);
+                
+                // Track Mastery (If Vocab)
+                if(currentQuestion.cat && !pData.vocabMastery.includes(currentQuestion.eng)) {
+                    pData.vocabMastery.push(currentQuestion.eng);
+                }
+                
+                // Track Hard mode
+                if(pData.lastDifficulty === 'hard' || pData.lastDifficulty === 'writing') pData.hardCompleted++;
+
+                feedback.innerHTML = `✅ BENAR! +${earnedEm} 💎<br><i style="font-size:11pt;">+1 EXP</i>${comboMsg}`;
+                feedback.style.color = '#55ff55';
+                
+                document.getElementById('next-btn').style.display = 'block';
+
+            } else {
+                if(btnClicked) btnClicked.classList.add('wrong');
+                pData.wrong++;
+                pData.streak = 0;
+                
+                if(allBtns) {
+                    allBtns.forEach(b => { if (b.innerText === correctOpt) b.classList.add('correct'); });
+                }
+
+                if(puShieldActive) {
+                    feedback.innerHTML = `🛡️ SHIELD AKTIF! Nyawa aman.<br><span style="color:#fff;">Jawaban: <b>${correctOpt}</b></span>`;
+                    feedback.style.color = '#a0c2c2';
+                    puShieldActive = false; // consume
+                    document.getElementById('next-btn').style.display = 'block';
+                } else {
+                    pData.hp--;
+                    if (pData.hp <= 0) {
+                        feedback.innerHTML = `💀 GAME OVER! Kamu kehabisan nyawa! 💀<br><span style="color:#fff;">Jawaban benar: <b>${correctOpt}</b></span>`;
+                        feedback.style.color = '#ff5555';
+                        document.getElementById('reset-btn').style.display = 'block';
+                    } else {
+                        feedback.innerHTML = `❌ SALAH! -1 ❤️<br><span style="color:#fff;">Sisa Nyawa: ${pData.hp}. Jawaban: <b>${correctOpt}</b></span>`;
+                        feedback.style.color = '#ffaa00';
+                        document.getElementById('next-btn').style.display = 'block';
+                    }
+                }
+            }
+
+            checkAchievements();
+            updateQuizHeader();
+            saveData();
+        }
+
+        function addExp(amount) {
+            pData.exp += amount;
+            let reqExp = pData.level * 5;
+            if(pData.exp >= reqExp) {
+                pData.exp -= reqExp;
+                pData.level++;
+                showToast(`🌟 LEVEL UP! Sekarang Level ${pData.level}!`);
+            }
+        }
+
+        function nextQuestion(btnElement) {
+            triggerTapEffect(btnElement);
+            document.getElementById('writing-input').disabled = false;
+            setTimeout(loadQuestion, 200);
+        }
+
+        function handleQuizComplete() {
+            document.getElementById('options-container').style.display = 'none';
+            document.getElementById('writing-container').classList.add('hidden');
+            
+            if(isDailyMode) {
+                pData.dailyCompleted = true;
+                pData.dailyStreak++;
+                pData.emeralds += 50;
+                addExp(100);
+                saveData();
+                document.getElementById('question-word').innerText = "📅 DAILY CHALLENGE SELESAI!";
+                document.getElementById('quiz-feedback').innerHTML = "Reward: +100 EXP, +50 💎, +1 Daily Streak!<br>Kembali besok!";
+            } else {
+                document.getElementById('question-word').innerText = "🎉 DUNIA TERSELAMATKAN! 🎉";
+                document.getElementById('quiz-feedback').innerHTML = "Kamu telah menyelesaikan semua soal di tingkat ini!";
+            }
+            
+            document.getElementById('reset-btn').style.display = 'block';
+            updateQuizHeader();
+        }
+
+        /* =========================================
+           POWER UPS SYSTEM
+           ========================================= */
+        function buyPowerUp(type) {
+            if(pData.hp <= 0) return;
+
+            let cost = 0;
+            if(type === 'shield') cost = 30;
+            if(type === 'eye') cost = 40;
+            if(type === 'apple') cost = 50;
+
+            if(pData.emeralds < cost) {
+                showToast("💎 Emerald tidak cukup!", true);
+                return;
+            }
+
+            if(type === 'shield') {
+                if(puShieldActive) { showToast("Shield sudah aktif!", true); return; }
+                puShieldActive = true;
+                showToast("🛡️ Shield Diaktifkan!");
+            }
+            if(type === 'apple') {
+                if(pData.hp >= 3) { showToast("Nyawa sudah penuh!", true); return; }
+                pData.hp++;
+                showToast("🍎 +1 Nyawa!");
+                updateQuizHeader();
+            }
+            if(type === 'eye') {
+                // Remove 1 wrong option
+                const btns = Array.from(document.querySelectorAll('.quiz-opt-btn:not(.hidden-option)'));
+                if(btns.length <= 2) { showToast("Opsi sudah minimal!", true); return; } // can't remove if already 2 left
+                
+                // Find wrong options
+                let wrongBtns = btns.filter(b => b.innerText !== currentQuestion.eng && b.innerText !== currentQuestion.ind);
+                if(wrongBtns.length > 0) {
+                    wrongBtns[0].classList.add('hidden-option');
+                    showToast("🔮 1 Opsi Salah Dihilangkan!");
+                }
+            }
+
+            pData.emeralds -= cost;
+            saveData();
+            updateStatsUI();
+        }
+
+        /* =========================================
+           UI UPDATERS (Header, Map, Stats, Achievements)
+           ========================================= */
+        function updateQuizHeader() {
+            let hpStr = "";
+            for(let i=0; i<3; i++) hpStr += (i < pData.hp) ? "❤️" : "🖤";
+            document.getElementById('hp-display').innerText = `Nyawa: ${hpStr}`;
+            document.getElementById('streak-display').innerText = `🔥 Streak: ${pData.streak}`;
+            document.getElementById('remaining-display').innerText = `Soal: ${availableQuestions.length}`;
+            updateStatsUI(); // updates topbar
+        }
+
+        function updateStatsUI() {
+            document.getElementById('top-level').innerText = `Lv.${pData.level}`;
+            document.getElementById('wallet-amount').innerText = pData.emeralds;
+
+            if(document.getElementById('stats-view').classList.contains('hidden')) return;
+            
+            document.getElementById('stat-level').innerText = `Lv ${pData.level}`;
+            let reqExp = pData.level * 5;
+            document.getElementById('text-exp').innerText = `${pData.exp} / ${reqExp} EXP`;
+            document.getElementById('bar-exp').style.width = `${(pData.exp/reqExp)*100}%`;
+
+            let totalMastery = pData.vocabMastery.length;
+            let totalVocab = rawVocabData.length;
+            document.getElementById('stat-mastery').innerText = `${Math.floor((totalMastery/totalVocab)*100)}%`;
+            document.getElementById('text-mastery').innerText = `${totalMastery} / ${totalVocab}`;
+            document.getElementById('bar-mastery').style.width = `${(totalMastery/totalVocab)*100}%`;
+
+            let acc = pData.total > 0 ? Math.floor((pData.correct/pData.total)*100) : 0;
+            document.getElementById('stat-accuracy').innerText = `${acc}%`;
+            document.getElementById('stat-total-q').innerText = pData.total;
+            document.getElementById('stat-correct').innerText = pData.correct;
+            document.getElementById('stat-wrong').innerText = pData.wrong;
+            document.getElementById('stat-best-streak').innerText = `${pData.bestStreak} 🔥`;
+            document.getElementById('stat-daily-streak').innerText = `${pData.dailyStreak} 📅`;
+        }
+
+        function checkAchievements() {
+            let unlockedAny = false;
+            
+            const checks = {
+                "first_step": () => pData.correct >= 1,
+                "monster_slayer": () => pData.correct >= 10,
+                "combo_master": () => pData.bestStreak >= 5,
+                "emerald_col": () => pData.correct >= 50,
+                "ender_challenger": () => pData.hardCompleted >= 10,
+                "vocab_master": () => pData.vocabMastery.length >= rawVocabData.length,
+                "overworld_exp": () => {
+                    let ov = rawVocabData.filter(v => v.cat === 'Overworld').length;
+                    let m = rawVocabData.filter(v => v.cat === 'Overworld' && pData.vocabMastery.includes(v.eng)).length;
+                    return m >= ov;
+                },
+                "nether_exp": () => {
+                    let ne = rawVocabData.filter(v => v.cat === 'Nether').length;
+                    let m = rawVocabData.filter(v => v.cat === 'Nether' && pData.vocabMastery.includes(v.eng)).length;
+                    return m >= ne;
+                }
+            };
+
+            for (let [id, condition] of Object.entries(checks)) {
+                if(!pData.achievements.includes(id) && condition()) {
+                    pData.achievements.push(id);
+                    let ach = achievementData.find(a => a.id === id);
+                    showToast(`🏆 Achievement Unlocked: ${ach.title}!`);
+                    unlockedAny = true;
+                }
+            }
+            if(unlockedAny) saveData();
+        }
+
+        function renderAchievements() {
+            const grid = document.getElementById('achievements-grid');
+            grid.innerHTML = '';
+            achievementData.forEach(ach => {
+                const isUnlocked = pData.achievements.includes(ach.id);
+                grid.innerHTML += `
+                    <div class="achiev-card ${isUnlocked ? 'unlocked' : ''}">
+                        <div class="achiev-icon">${isUnlocked ? ach.icon : '🔒'}</div>
+                        <h4>${ach.title}</h4>
+                        <p>${ach.desc}</p>
+                    </div>`;
+            });
+        }
+
+        function renderMap() {
+            const cont = document.getElementById('map-nodes-container');
+            cont.innerHTML = '';
+            
+            let previousCompleted = true; // Overworld always unlocked
+            
+            mapCategories.forEach((cat, i) => {
+                let totalInCat = rawVocabData.filter(v => v.cat === cat).length;
+                let mastered = rawVocabData.filter(v => v.cat === cat && pData.vocabMastery.includes(v.eng)).length;
+                let perc = Math.floor((mastered/totalInCat)*100);
+                
+                let isCompleted = mastered >= totalInCat;
+                let isUnlocked = previousCompleted; // Unlock if previous is 100% (or make it 50%, we'll do 50%)
+                
+                // Custom rule: unlock next if current is >= 50%
+                let nextWillUnlock = perc >= 50;
+
+                let stateClass = '';
+                let statusText = '🔒 LOCKED';
+                if(isUnlocked) { stateClass = 'unlocked'; statusText = '🔓 UNLOCKED'; }
+                if(isCompleted) { stateClass = 'completed'; statusText = '✅ COMPLETED'; }
+
+                cont.innerHTML += `
+                    <div class="map-node ${stateClass}">
+                        <h3>${cat.toUpperCase()}</h3>
+                        <p style="margin:0 0 10px 0; font-size:10pt;">${statusText}</p>
+                        <p style="margin:0; font-size:14pt;">${mastered} / ${totalInCat} Mastered</p>
+                        <div class="progress-container" style="height:15px; background:#000;">
+                            <div class="progress-bar" style="width:${perc}%;"></div>
+                        </div>
+                    </div>`;
+                
+                if (i < mapCategories.length - 1) {
+                    cont.innerHTML += `<div class="map-connector ${nextWillUnlock ? 'unlocked' : ''}"></div>`;
+                }
+
+                previousCompleted = nextWillUnlock;
+            });
+        }
+
+        /* =========================================
+           INITIALIZATION
+           ========================================= */
+        window.onload = function() {
+            loadData();
+            
+            // Set init state
+            renderVocabPages();
+            showVocabPage(0);
+            
+            renderSentencePages();
+            showSentPage(0);
+            
+            updateStatsUI();
+            
+            // Welcome msg
+            showToast("« Progress berhasil dimuat! »");
+        };
+
+    </script>
+</body>
+</html>
